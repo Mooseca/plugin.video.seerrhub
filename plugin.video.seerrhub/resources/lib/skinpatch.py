@@ -14,6 +14,7 @@ MARK = 'seerrhub-keyboard-patch'
 SEARCH = 'Includes_Search.xml'
 MULTISEARCH = 'script-skinvariables-multisearch.xml'  # skin 3.5+ searches through SkinVariables multisearch
 MENUS = 'script-skinvariables-generator-includes-.xml'  # SkinVariables' generated menus and widgets
+IDLE = 60  # seconds without a key press before the skin may reload: never while someone is browsing
 
 # (skin text, patched text). The script never closes search on Back, the skin does it through its hidden button
 # 109; then it moves on to the next hub (Home), or Home's menu would still sit on Search and open it again.
@@ -172,8 +173,9 @@ class SkinKeeper(object):
         if not (self.reload or rebuild) or xbmc.getSkinDir() != SKIN:
             return
         if xbmc.getCondVisibility('Player.HasMedia') or not xbmc.getCondVisibility('Window.IsActive(Home)') \
-                or xbmc.getCondVisibility('System.HasActiveModalDialog'):
-            return  # try again at the next check
+                or xbmc.getCondVisibility('System.HasActiveModalDialog') \
+                or not xbmc.getCondVisibility('System.IdleTime(%d)' % IDLE):
+            return  # try again at the next check (every 5 s while a reload waits)
         self.reload = False
         if rebuild:  # the skin update dropped the generated menus: rebuild them (this reloads the skin too)
             self.rebuilt = True
